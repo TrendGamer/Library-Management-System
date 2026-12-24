@@ -11,6 +11,9 @@ abstract class RecordPanel<T> extends JPanel {
     private final JPanel fields = new JPanel(new GridBagLayout());
     private final JPanel editor = new JPanel(new BorderLayout(8, 8));
     private final JTable table = new JTable();
+    private final JButton save = new JButton("Save");
+    private final JButton edit = new JButton("Edit");
+    private final JButton delete = new JButton("Delete");
     private List<T> rows = List.of();
     private final String[] columns;
     private int fieldRow;
@@ -24,8 +27,9 @@ abstract class RecordPanel<T> extends JPanel {
         editor.setBorder(BorderFactory.createTitledBorder("Record details"));
         editor.add(fields, BorderLayout.CENTER);
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton fresh = new JButton("New"), save = new JButton("Save"), delete = new JButton("Delete");
-        actions.add(fresh); actions.add(save); actions.add(delete);
+        JButton fresh = new JButton("New");
+        actions.add(fresh); actions.add(edit); actions.add(save); actions.add(delete);
+        edit.setEnabled(false); delete.setEnabled(false);
         editor.add(actions, BorderLayout.SOUTH);
         JPanel body = new JPanel(new BorderLayout(10, 10));
         body.add(editor, BorderLayout.NORTH);
@@ -37,11 +41,20 @@ abstract class RecordPanel<T> extends JPanel {
         table.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 int index = table.getSelectedRow();
-                if (index >= 0 && table.convertRowIndexToModel(index) < rows.size())
-                    load(rows.get(table.convertRowIndexToModel(index)));
+                boolean selected = index >= 0 && table.convertRowIndexToModel(index) < rows.size();
+                edit.setEnabled(selected);
+                delete.setEnabled(selected);
             }
         });
-        fresh.addActionListener(e -> { table.clearSelection(); clear(); });
+        fresh.addActionListener(e -> { table.clearSelection(); resetEditor(); });
+        edit.addActionListener(e -> {
+            int index = table.getSelectedRow();
+            if (index < 0) return;
+            T selected = rows.get(table.convertRowIndexToModel(index));
+            load(selected);
+            editor.setBorder(BorderFactory.createTitledBorder("Editing record #" + cells(selected)[0]));
+            save.setText("Save changes");
+        });
         save.addActionListener(e -> perform(() -> { saveRecord(); refresh(); }));
         delete.addActionListener(e -> {
             int index = table.getSelectedRow();
@@ -70,7 +83,12 @@ abstract class RecordPanel<T> extends JPanel {
             public Object getValueAt(int r, int c) { return cells(rows.get(r))[c]; }
             public boolean isCellEditable(int r, int c) { return false; }
         });
+        resetEditor();
+    }
+    private void resetEditor() {
         clear();
+        editor.setBorder(BorderFactory.createTitledBorder("New record"));
+        save.setText("Save");
     }
     private void message(String text) {
         JOptionPane.showMessageDialog(this, text, "Library Management", JOptionPane.INFORMATION_MESSAGE);

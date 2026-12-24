@@ -17,7 +17,7 @@ public final class DatePicker extends JPanel {
         add(button);
         setDate(date);
         button.addActionListener(e -> {
-            month = YearMonth.from(date.value());
+            month = date == null ? YearMonth.now() : YearMonth.from(date.value());
             drawCalendar();
             popup.show(button, 0, button.getHeight());
         });
@@ -28,8 +28,8 @@ public final class DatePicker extends JPanel {
         if (button != null) button.setEnabled(enabled);
     }
     public void setDate(LibraryDate value) {
-        date = value == null ? LibraryDate.today() : value;
-        button.setText(date + "  ▼");
+        date = value;
+        button.setText((date == null ? "Select date" : date.toString()) + "  ▼");
     }
     private void drawCalendar() {
         popup.removeAll();
@@ -51,7 +51,7 @@ public final class DatePicker extends JPanel {
             LocalDate value = month.atDay(d);
             JButton day = new JButton(Integer.toString(d));
             day.setMargin(new Insets(3, 5, 3, 5));
-            if (value.equals(date.value())) day.setSelected(true);
+            if (date != null && value.equals(date.value())) day.setSelected(true);
             day.addActionListener(e -> { setDate(new LibraryDate(value)); popup.setVisible(false); });
             days.add(day);
         }

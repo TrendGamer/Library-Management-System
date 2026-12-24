@@ -14,7 +14,9 @@ Alternatively, build with `.\build.ps1` and run `java -jar build/library-managem
 
 ## Using the application
 
-Use **Records** to switch between Books, Members and Issue records. Enter details and select **Save** to create a record. Select a table row to edit it, **New** to clear the editor, or **Delete** to remove the selected record after confirmation. Table headings can be used for sorting.
+Use the large buttons above the form to switch between Books, Members and Issue records. The **Records** menu also provides navigation, with Ctrl+1, Ctrl+2 and Ctrl+3 shortcuts.
+
+Enter details and select **Save** to create a record. The form clears after a successful save. To edit, select a table row and click **Edit**, then **Save changes**. Use **New** to clear the editor or **Delete** to remove the selected record after confirmation. Table headings can be used for sorting.
 
 1. Add a book with a unique ISBN and at least one copy.
 2. Add a member with a unique email address.

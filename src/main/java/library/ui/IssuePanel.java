@@ -43,9 +43,9 @@ final class IssuePanel extends RecordPanel<IssueRecord> {
         selectedId = null;
         members.removeAllItems(); store.members().forEach(members::addItem);
         books.removeAllItems(); store.books().forEach(books::addItem);
-        issued.setDate(LibraryDate.today());
-        due.setDate(new LibraryDate(java.time.LocalDate.now().plusDays(14)));
-        returned.setDate(LibraryDate.today()); status.setSelectedItem(LoanStatus.ON_LOAN);
+        members.setSelectedIndex(-1); books.setSelectedIndex(-1);
+        issued.setDate(null); due.setDate(null); returned.setDate(null);
+        status.setSelectedIndex(-1);
         returned.setEnabled(false);
     }
     protected void saveRecord() throws IOException {
@@ -53,7 +53,10 @@ final class IssuePanel extends RecordPanel<IssueRecord> {
         Book book = (Book) books.getSelectedItem();
         if (member == null || book == null)
             throw new IllegalArgumentException("Add a book and a member before creating an issue.");
+        if (issued.getDate() == null || due.getDate() == null)
+            throw new IllegalArgumentException("Select an issue date and a due date.");
         LoanStatus state = (LoanStatus) status.getSelectedItem();
+        if (state == null) throw new IllegalArgumentException("Select a loan status.");
         store.save(new IssueRecord(selectedId == null ? store.nextIssueId() : selectedId,
                 member.id(), book.id(), issued.getDate(), due.getDate(),
                 state == LoanStatus.RETURNED ? returned.getDate() : null, state));
