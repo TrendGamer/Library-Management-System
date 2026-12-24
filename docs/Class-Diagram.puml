@@ -1,0 +1,40 @@
+@startuml
+class Book {
+  +id : int
+  +isbn : String
+  +title : String
+  +author : String
+  +category : String
+  +totalCopies : int
+}
+class Member {
+  +id : int
+  +fullName : String
+  +email : String
+  +phone : String
+}
+class IssueRecord {
+  +id : int
+  +memberId : int
+  +bookId : int
+  +issuedOn : LibraryDate
+  +dueOn : LibraryDate
+  +returnedOn : LibraryDate [0..1]
+  +status : LoanStatus
+}
+class LibraryDate {
+  +value : LocalDate
+  {static} +today() : LibraryDate
+  +compareTo(other : LibraryDate) : int
+}
+enum LoanStatus {
+  ON_LOAN
+  RETURNED
+  OVERDUE
+  +isOpen() : boolean
+}
+Member "1" -- "0..*" IssueRecord : memberId
+Book "1" -- "0..*" IssueRecord : bookId
+IssueRecord ..> LibraryDate : dates
+IssueRecord ..> LoanStatus : status
+@enduml

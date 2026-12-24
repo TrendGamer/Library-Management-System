@@ -1,0 +1,32 @@
+@startuml
+hide methods
+hide stereotypes
+entity Book {
+  * book_id : integer <<PK>>
+  --
+  isbn : string <<unique>>
+  title : string
+  author : string
+  category : string
+  total_copies : integer
+}
+entity Member {
+  * member_id : integer <<PK>>
+  --
+  full_name : string
+  email : string <<unique>>
+  phone : string
+}
+entity IssueRecord {
+  * issue_id : integer <<PK>>
+  --
+  member_id : integer <<FK>>
+  book_id : integer <<FK>>
+  issued_on : date
+  due_on : date
+  returned_on : date [optional]
+  status : LoanStatus
+}
+Member ||--o{ IssueRecord : borrows
+Book ||--o{ IssueRecord : appears in
+@enduml
